@@ -175,6 +175,10 @@ other systems (for example *PlayStation*) open *Apps* › *Package Manager* in O
    (Game Boy Color), `GBA` (Game Boy Advance), `FC` (NES), `SFC` (SNES), `NDS` (Nintendo DS), `PS`
    (PlayStation), `FBNEO` (arcade). The full list is in
    [Onion's docs](https://onionui.github.io/docs/emulators/folders).
+
+   Some systems need BIOS files, for example Neo Geo (`neogeo.zip`). Copy them into the `BIOS` folder on
+   the card, next to what is already there. Game Boy, Game Boy Color, Game Boy Advance, NES, SNES and
+   Nintendo DS work without.
 3. Put the card back and turn the console on.
 4. Hold **SELECT + START** for three seconds. Onion's menu appears and stays until you turn the console
    off, or until you open **KidsOS** in the *Apps* tab and pick *Back to the kids screen*.
