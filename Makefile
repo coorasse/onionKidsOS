@@ -131,7 +131,7 @@ onion-dist: onion
 	cp onion/bootScreen.png $(DIST)/
 
 # ---- The zip parents install: the official Onion release with the kids launcher inside its onion.pak ----
-KIDSOS_VERSION = 0.2.0
+KIDSOS_VERSION = 0.3.0
 # RedOnion release suffix (RedOnion-v<suffix>.zip) and the commit it was built from; the first build prints the sha256 to pin
 ONION_VERSION = 4.5.0-20261106-3d9f2add
 ONION_SHA256 = 0c4fca293f7ad88f4360c3980c337e13d186aa5f5cc686c4ed7f8c001ae19709

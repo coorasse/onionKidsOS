@@ -136,7 +136,7 @@ A Windows script is on the way, until then use the steps by hand below.
 **Options.** Put them after `sh -s --`, for example:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/coorasse/onionKidsOS/main/install.sh | sh -s -- --zip ~/Downloads/KidsOS-0.2.0.zip
+curl -fsSL https://raw.githubusercontent.com/coorasse/onionKidsOS/main/install.sh | sh -s -- --zip ~/Downloads/KidsOS-0.3.0.zip
 ```
 
 - `--zip FILE` uses a KidsOS zip you already have instead of downloading one.

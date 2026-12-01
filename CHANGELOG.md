@@ -5,6 +5,22 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- Box art is fetched for Nintendo 64 games too.
+
+### Changed
+
+- KidsOS is built on [RedOnion](https://github.com/Amiga500/Onion) 4.5.0 instead of 4.4.0-beta. The Mini Flip
+  volume fix is now part of RedOnion, so KidsOS no longer ships its own copy of it.
+
+### Fixed
+
+- `install.sh` on Linux copies KidsOS to the card after formatting it. It stopped there with "cannot create
+  extraction directory".
+
 ## [0.2.0] - 2026-10-22
 
 ### Added
@@ -68,7 +84,8 @@ launcher inside `onion.pak`.
 - Trimmed Onion packages for a faster first boot; Game Boy, Game Boy Color, GBA, NES, SNES, DS and Neo Geo
   preinstalled.
 
-[Unreleased]: https://github.com/coorasse/onionKidsOS/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/coorasse/onionKidsOS/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/coorasse/onionKidsOS/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/coorasse/onionKidsOS/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/coorasse/onionKidsOS/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/coorasse/onionKidsOS/compare/v0.1.0...v0.1.1
