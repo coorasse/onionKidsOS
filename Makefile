@@ -133,25 +133,14 @@ onion-dist: onion
 # ---- The zip parents install: the official Onion release with the kids launcher inside its onion.pak ----
 KIDSOS_VERSION = 0.2.0
 # RedOnion release suffix (RedOnion-v<suffix>.zip) and the commit it was built from; the first build prints the sha256 to pin
-ONION_VERSION = 4.4.0-beta-20261020-96c0ee74
-ONION_SHA256 = 80b1035146374777511a9d2450ef78cc3118d8c96aaeb02aa835ce67b8d26ebe
-ONION_COMMIT = 96c0ee74c8d6b387c5f53d62691ba86238a6e2cc
+ONION_VERSION = 4.5.0-20261106-3d9f2add
+ONION_SHA256 = 0c4fca293f7ad88f4360c3980c337e13d186aa5f5cc686c4ed7f8c001ae19709
+ONION_COMMIT = 3d9f2addf3652a16f2e674c694cf1b87a8f4a09c
 # the RedOnion sources the tests boot runtime.sh from; point ONION_REPO at a local checkout to use it
 ONION_REPO ?= ../reference/RedOnion
 KIDSOS_ZIP = build/KidsOS-$(KIDSOS_VERSION).zip
 
-# RedOnion's keymon with the Mini Flip volume curve (onion/patches): built from the pinned commit's sources.
-# TODO: remove this target, onion/patches/flip-volume-curve.patch and the runtime.sh/keymon steps in
-# tools/build_dist.rb once the pinned RedOnion release contains https://github.com/Amiga500/Onion/pull/293
-build/onion/keymon: onion/patches/flip-volume-curve.patch $(TOOLCHAIN_DIR)/.build $(ONION_REPO)
-	rm -rf build/redonion-src && mkdir -p build/redonion-src build/onion
-	git -C $(ONION_REPO) archive $(ONION_COMMIT) src include | tar -x -C build/redonion-src
-	patch -d build/redonion-src -p1 < onion/patches/flip-volume-curve.patch
-	docker run --rm -v "$(CURDIR)/build/redonion-src":/root/workspace $(TOOLCHAIN_IMAGE) /bin/bash -c \
-		'. /root/setup-env.sh && cd /root/workspace/src/keymon && make > /dev/null 2>&1; test -x keymon && chown -R $(shell id -u):$(shell id -g) /root/workspace'
-	cp build/redonion-src/src/keymon/keymon $@
-
-dist: onion-dist build/onion/keymon
+dist: onion-dist
 	ruby tools/build_dist.rb $(KIDSOS_VERSION) $(ONION_VERSION) $(ONION_SHA256)
 
 # boots the runtime.sh from the zip's onion.pak in BusyBox: the startup hook must install the shims by itself

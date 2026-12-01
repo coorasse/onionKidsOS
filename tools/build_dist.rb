@@ -162,26 +162,6 @@ FileUtils.cp(File.join(ROOT, "onion/startup.sh"), File.join(PAK_DIR, ".tmp_updat
 end
 File.write(File.join(PAK_DIR, ".kidsos/version.txt"), "#{KIDSOS_VERSION}\n")
 
-# The Mini Flip's amplifier distorts at the +3 dB that RedOnion's volume curve reaches; its stock firmware stops at
-# -3 dB. keymon (the volume keys) is rebuilt with that curve for the Flip (make build/onion/keymon, from
-# onion/patches/flip-volume-curve.patch) and runtime.sh starts the audio server at the same level on the Flip.
-step "making the Mini Flip volume curve match its stock firmware"
-FileUtils.cp(File.join(ROOT, "build/onion/keymon"), File.join(PAK_DIR, ".tmp_update/bin/keymon"))
-AUDIOSERVER_VOLUME = <<-'SH'
-    defvol=$(echo $(/customer/app/jsonval vol) | awk '{ printf "%.0f\n", 48 * (log(1 + $1) / log(10)) - 60 }')
-SH
-FLIP_AUDIOSERVER_VOLUME = <<-'SH' + AUDIOSERVER_VOLUME.gsub(/^/, "    ") + "    fi\n"
-    if [ "$DEVICE_ID" = "285" ]; then
-        # KidsOS: the Mini Flip's stock volume curve, which stops at -3 dB
-        defvol=$(echo $(/customer/app/jsonval vol) | awk '{ printf "%d\n", int(57 * $1 / 20) - 60 }')
-    else
-SH
-runtime = File.join(PAK_DIR, ".tmp_update/runtime.sh")
-script = File.read(runtime, encoding: "UTF-8")
-abort "RedOnion's runtime.sh changed: the audio server volume line is not there once" unless script.scan(AUDIOSERVER_VOLUME).size == 1
-File.write(runtime, script.sub(AUDIOSERVER_VOLUME) { FLIP_AUDIOSERVER_VOLUME })
-system("sh", "-n", runtime) || abort("patched runtime.sh has a syntax error")
-
 # Onion's installer creates system.json from the template in the pak and applies the theme named there before it
 # reboots, and the per-device mirror it writes at shutdown keeps that choice. The kids hook runs only at the
 # next boot, too late to change it. So the theme ships in the pak next to Onion's and the template points at it.

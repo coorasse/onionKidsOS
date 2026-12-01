@@ -39,9 +39,6 @@ onion/                 device-side scripts: launch.sh, game.sh, covers.sh (box a
                        hook), uninstall.sh
 pak/                   MinUI pak launch script
 sdcard/, sdcard-onion/ fake SD cards for development (empty roms + generated placeholder art)
-onion/patches/         patches to RedOnion's own sources; flip-volume-curve.patch gives the Mini Flip its stock volume curve
-                       (make build/onion/keymon rebuilds keymon with it, make dist swaps it into the zip)
-                       Temporary: remove it when a RedOnion release has Amiga500/Onion#293 (see the TODO in the Makefile)
 tools/build_dist.rb    builds the KidsOS zip from the RedOnion release (make dist)
 tools/test_onion_install.rb  boots Onion's runtime.sh in Docker against a fake card (make test-onion, make test-dist)
 tools/test_first_install.rb  plays Onion's installer from the zip on a fresh card (make test-first-install)

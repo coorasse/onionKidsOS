@@ -35,8 +35,9 @@ SH
 stub("Onion_Manual", "exit 0")
 stub("jsonval", "echo /mnt/SDCARD/Themes/KidsOS")
 %w[packageManager prompt infoPanel themeSwitcher batmon bootScreen freemma detectKey playActivity].each { |b| stub(b, "exit 0") }
-# a reboot ends every process; PID 1 (the test script) carries on and looks at the card
-stub("reboot", "kill -9 -1")
+# RedOnion reboots through its shutdown script, which unmounts the card first. A reboot ends every process;
+# PID 1 (the test script) carries on and looks at the card
+%w[shutdown reboot].each { |b| stub(b, "kill -9 -1") }
 # the real 7z, then the stubs again over the ARM binaries the pak just unpacked
 File.write(File.join(STUBS, "7z.sh"), <<~SH)
   #!/bin/sh
@@ -49,7 +50,7 @@ SH
 File.write(File.join(STUBS, "apply.sh"), <<~SH)
   bin=/mnt/SDCARD/.tmp_update/bin
   mkdir -p $bin
-  for b in installUI packageManager prompt infoPanel themeSwitcher batmon bootScreen freemma detectKey playActivity reboot; do
+  for b in installUI packageManager prompt infoPanel themeSwitcher batmon bootScreen freemma detectKey playActivity shutdown reboot; do
     cp /stubs/$b $bin/$b
   done
   echo 'exec sh /stubs/7z.sh "$@"' > $bin/7z
@@ -95,7 +96,7 @@ check.("progress says KidsOS, not Onion", installer.include?('install_core "1/2:
 check.("both paks unpacked", log.grep(/^7z x -aoa -o.*\.pak/).size == 2, log.join("\n"))
 waiting = log.select { |l| INTERACTIVE.include?(l.split.first) }
 check.("nothing waits for a button", waiting.empty?, waiting.join("\n"))
-check.("installer reboots by itself", log.index("reboot ") && log.index("reboot ") < log.index("after reboot"), log.join("\n"))
+check.("installer reboots by itself", log.index("shutdown -r") && log.index("shutdown -r") < log.index("after reboot"), log.join("\n"))
 check.("installation did not fail", !install_log.include?("Installation failed") &&
          !File.exist?(File.join(SD, ".tmp_update/.installFailed")), install_log)
 check.("installer cleaned up, the next boot is Onion's", !File.exist?(File.join(SD, "miyoo/app/MainUI")) &&
