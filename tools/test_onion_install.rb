@@ -316,10 +316,9 @@ check "POWER tap set to save and shutdown (Onion's .disableStandby flag, marked 
 check "idle shutdown set to 2 minutes in system.json and its per-device mirror",
       install_out.include?("idle shutdown set to 2 minutes") &&
         [SYSTEM_JSON, DEVICE_JSON].all? { |f| File.read(f).include?(%Q{"hibernate":\t2}) }, install_out
-check "SSH flag set and marked as ours, dropbear not started while Wi-Fi is off",
-      File.exist?("#{SYSDIR}/config/.sshState") && File.exist?("#{SYSDIR}/config/.sshState.kidsos") &&
-        install_out.include?("SSH on") && !install_out.include?("SSH started") &&
-        events.none? { |l| l.start_with?("update_networking ssh") }, install_out
+check "SSH left to Onion: no flag set, dropbear not touched",
+      !File.exist?("#{SYSDIR}/config/.sshState") && !File.exist?("#{SYSDIR}/config/.sshState.kidsos") &&
+        !install_out.include?("SSH") && events.none? { |l| l.start_with?("update_networking ssh") }, install_out
 
 puts "== next boot: the startup hook changes nothing"
 ok, out = in_container("sh startup/kidsos.sh")
@@ -330,17 +329,31 @@ check "keymap left alone", second.include?("keymap already set"), second
 check "theme left alone", second.include?("KidsOS theme already installed") && !second.include?("set as default"), second
 check "RetroArch config left alone", second.include?("thumbnails already enabled") && events.count { |l| l == "patch_ra_cfg /tmp/kidsos_ra.cfg" } == 1, second
 check "power button left alone", second.include?("POWER already set to shutdown"), second
-check "SSH left alone", second.include?("SSH already on"), second
+check "SSH left alone", !second.include?("SSH"), second
 check "idle shutdown left alone", !second.include?("idle shutdown set"), second
-ok, out = in_container(<<~SH)
-  mv config/.sshState config/.sshState_
-  sed -i 's/\*) echo 0/wifi) echo 1 ;; *) echo 0/' /customer/app/jsonval
+dev_install = <<~SH
+  touch /mnt/SDCARD/.kidsos/dev-ssh config/.sshState_
+  sed -i 's/\\*) echo 0/wifi) echo 1 ;; *) echo 0/' /customer/app/jsonval
   sh /mnt/SDCARD/.kidsos/install.sh
   sleep 1
 SH
-check "SSH flag put back after Onion moved it aside, dropbear started because Wi-Fi is on",
+ok, out = in_container(dev_install)
+check "development card: SSH flag set and marked as ours after Onion moved it aside, dropbear started because Wi-Fi is on",
       out.include?("SSH on") && out.include?("SSH started") && File.exist?("#{SYSDIR}/config/.sshState") &&
-        !File.exist?("#{SYSDIR}/config/.sshState_") && events.any? { |l| l == "update_networking ssh toggle" }, out
+        File.exist?("#{SYSDIR}/config/.sshState.kidsos") && !File.exist?("#{SYSDIR}/config/.sshState_") &&
+        events.count { |l| l == "update_networking ssh toggle" } == 1, out
+ok, out = in_container("sh /mnt/SDCARD/.kidsos/install.sh")
+check "development card: SSH left alone on the next boot", out.include?("SSH already on"), out
+ok, out = in_container(<<~SH)
+  rm /mnt/SDCARD/.kidsos/dev-ssh
+  sh /mnt/SDCARD/.kidsos/install.sh
+  sleep 1
+SH
+check "update from a release that switched SSH on: flag removed, dropbear stopped through Onion",
+      out.include?("SSH back to Onion's default") && !File.exist?("#{SYSDIR}/config/.sshState") &&
+        !File.exist?("#{SYSDIR}/config/.sshState.kidsos") &&
+        events.count { |l| l == "update_networking ssh toggle" } == 2, out
+in_container(dev_install)
 ok, out = in_container("rm -f config/theme-set /tmp/settings_changed && sh /mnt/SDCARD/.kidsos/install.sh > /dev/null && test -f /tmp/settings_changed && echo reload")
 check "keymon is told to reload system.json after the theme is set", ok && out.include?("reload"), out
 
@@ -448,16 +461,14 @@ check "keymon told to reload the settings", out.include?("settings reload reques
 check "setup.txt removed, so the password is gone and nothing is applied twice",
       !File.exist?("#{SD}/kids/setup.txt") && out.include?("second run: setup not applied again"), out
 
-puts "== install without a keymap.json, POWER already set to shutdown by the parent, ssh=0 + uninstall"
+puts "== install without a keymap.json, POWER and SSH already switched on by the parent + uninstall"
 # keep the boot scenario logs around for debugging
 FileUtils.mkdir_p("#{ROOT}/build/onion-test-logs")
 FileUtils.cp("#{SD}/test.log", "#{ROOT}/build/onion-test-logs/boot-test.log") rescue nil
 FileUtils.cp("#{SYSDIR}/logs/runtime.log", "#{ROOT}/build/onion-test-logs/boot-runtime.log") rescue nil
 build_sd_card
 FileUtils.rm_f(KEYMAP)
-FileUtils.touch("#{SYSDIR}/config/.disableStandby")
-FileUtils.mkdir_p("#{SD}/kids")
-File.write("#{SD}/kids/settings.txt", "arcade_coins_per_day=10\nssh=0\n")
+FileUtils.touch(["#{SYSDIR}/config/.disableStandby", "#{SYSDIR}/config/.sshState"])
 ok, out = in_container(<<~SH)
   sh /mnt/SDCARD/.kidsos/install.sh || exit 1
   cp /mnt/SDCARD/.tmp_update/config/keymap.json /mnt/SDCARD/keymap-installed.json
@@ -469,8 +480,8 @@ check "keymap written with Onion's MainUI defaults", expected.all? { |s| install
 check "keymap removed again", !File.exist?(KEYMAP) && !File.exist?("#{KEYMAP}.kidsos-none")
 check "the parent's POWER setting is kept", out.include?("POWER already set to shutdown") &&
       File.exist?("#{SYSDIR}/config/.disableStandby") && !File.exist?("#{SYSDIR}/config/.disableStandby.kidsos"), out
-check "ssh=0 in kids/settings.txt leaves SSH to Onion", out.include?("SSH left to Onion (ssh=0)") &&
-      !File.exist?("#{SYSDIR}/config/.sshState") && !File.exist?("#{SYSDIR}/config/.sshState.kidsos"), out
+check "the parent's SSH setting is kept", !out.include?("SSH") &&
+      File.exist?("#{SYSDIR}/config/.sshState") && !File.exist?("#{SYSDIR}/config/.sshState.kidsos"), out
 
 if $failures.empty?
   puts "\nall checks passed"

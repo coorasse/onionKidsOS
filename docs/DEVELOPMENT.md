@@ -133,7 +133,7 @@ running; the first run clones the toolchain repo and builds the image, which tak
 ### OnionOS over Wi-Fi (recommended, no card reader needed)
 
 On the device: Apps > Tweaks > Network, connect to Wi-Fi and enable SSH. Note the IP shown there.
-Onion's SSH is root without password.
+Onion's SSH is root without password. After the first `make deploy` SSH stays on by itself.
 
 ```
 make deploy MIYOO=192.168.1.42   # cross-compile, copy /mnt/SDCARD/.kidsos, install the shims
@@ -189,11 +189,14 @@ every process; the launcher exits cleanly on it and `launch.sh` traps it so its 
 next power on Onion relaunches the saved game itself (`cmd_to_run.sh` survives the shutdown) with the
 state loaded; holding MENU during boot skips that and lands on the kid row.
 
-SSH is on by default. Onion keeps it as the flag `.tmp_update/config/.sshState`, which its network check moves
-aside at every boot with Wi-Fi off, and that check runs before the startup hooks. `install.sh` therefore puts
-the flag back on every boot (unless `kids/settings.txt` has `ssh=0`) and, with Wi-Fi already on, starts
-dropbear through `update_networking.sh ssh toggle`, because Onion's own check ran too early to see the flag.
-`.sshState.kidsos` marks the flag as ours for `uninstall.sh`.
+SSH is left to Onion on a card made from the release zip. `make deploy` and `make deploy-card` create
+`.kidsos/dev-ssh`, which keeps it on for development. Onion keeps SSH as the flag
+`.tmp_update/config/.sshState`, which its network check moves aside at every boot with Wi-Fi off, and that
+check runs before the startup hooks. With `dev-ssh` present `install.sh` therefore puts the flag back on every
+boot and, with Wi-Fi already on, starts dropbear through `update_networking.sh ssh toggle`, because Onion's
+own check ran too early to see the flag. `.sshState.kidsos` marks the flag as ours for `uninstall.sh` and for
+`install.sh` itself, which removes the flag again once `dev-ssh` is gone. Delete `.kidsos/dev-ssh` to go back
+to Onion's behaviour.
 
 Arcade coins: `game.sh` wraps arcade launches. It starts `coinmon.elf`, which counts SELECT presses on
 `/dev/input/event0` and keeps `kids/coins.txt` up to date, and it adds `libcoinlock.so` to `LD_PRELOAD` next

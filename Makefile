@@ -162,7 +162,7 @@ SSH = tools/miyoo-ssh.sh $(MIYOO)
 deploy: onion-dist
 	@test -n "$(MIYOO)" || { echo "usage: make deploy MIYOO=<device ip>"; exit 1; }
 	tar -C build/onion/dist -cf - .kidsos | $(SSH) 'tar -C /mnt/SDCARD -xf -'
-	$(SSH) 'sh /mnt/SDCARD/.kidsos/install.sh'
+	$(SSH) 'touch /mnt/SDCARD/.kidsos/dev-ssh && sh /mnt/SDCARD/.kidsos/install.sh'
 
 undeploy:
 	$(SSH) 'sh /mnt/SDCARD/.kidsos/uninstall.sh'
@@ -172,7 +172,7 @@ deploy-card: onion-dist
 	@test -n "$(SD)" || { echo "usage: make deploy-card SD=/Volumes/<card>"; exit 1; }
 	@mkdir -p build/device-logs
 	-cp "$(SD)/.kidsos/kidsos.log" "$(SD)/.kidsos/coinmon.log" build/device-logs/ 2>/dev/null
-	rm -rf "$(SD)/.kidsos" && cp -R build/onion/dist/.kidsos "$(SD)/.kidsos"
+	rm -rf "$(SD)/.kidsos" && cp -R build/onion/dist/.kidsos "$(SD)/.kidsos" && touch "$(SD)/.kidsos/dev-ssh"
 	dot_clean -m "$(SD)/.kidsos"
 # Docker Desktop keeps a stale view of a volume that was ejected and reinserted: run install.sh only when needed
 	@if grep -q KIDSOS "$(SD)/.tmp_update/bin/MainUI-354-clean" "$(SD)/.tmp_update/bin/gameSwitcher"; then \

@@ -243,15 +243,22 @@ write_idle_shutdown() {
 	touch "$CONFIG/hibernate-set" && echo "idle shutdown set to 2 minutes"
 }
 
-# SSH is Onion's dropbear, root without a password as Onion ships it, switched by the flag .sshState. Onion's
-# network check moves the flag aside at every boot with Wi-Fi off and runs before the startup hooks, so the
-# flag is put back on every boot: SSH then comes up as soon as Wi-Fi is on. With Wi-Fi already on the service
-# is started right away, Onion's check having run too early to see the flag. ssh=0 in kids/settings.txt leaves
-# SSH to Onion's Tweaks.
+# SSH is Onion's dropbear, root without a password as Onion ships it, switched by the flag .sshState. A card
+# from the release leaves it to Onion's Tweaks. A card deployed from the source tree has .kidsos/dev-ssh and
+# keeps SSH on: Onion's network check moves the flag aside at every boot with Wi-Fi off and runs before the
+# startup hooks, so the flag is put back on every boot and SSH comes up as soon as Wi-Fi is on. With Wi-Fi
+# already on the service is started right away, Onion's check having run too early to see the flag.
 write_ssh() {
 	flag="$CONFIG/.sshState"
-	if grep -q '^ssh=0' /mnt/SDCARD/kids/settings.txt 2> /dev/null; then
-		echo "SSH left to Onion (ssh=0)"
+	net="$SYS/script/network/update_networking.sh"
+	if [ ! -f "$KIDS/dev-ssh" ]; then
+		# releases up to 0.3.0 switched SSH on for everyone
+		[ -f "$flag.kidsos" ] || return 0
+		rm -f "$flag" "${flag}_" "$flag.kidsos"
+		echo "SSH back to Onion's default"
+		if [ -f "$net" ]; then
+			sh "$net" ssh toggle > /dev/null 2>&1 &
+		fi
 		return 0
 	fi
 	if [ -f "$flag" ]; then
@@ -261,7 +268,6 @@ write_ssh() {
 	touch "$flag" "$flag.kidsos" || fail "cannot set the SSH flag"
 	rm -f "${flag}_"
 	echo "SSH on"
-	net="$SYS/script/network/update_networking.sh"
 	if [ "$(/customer/app/jsonval wifi 2> /dev/null)" = "1" ] && [ -f "$net" ]; then
 		sh "$net" ssh toggle > /dev/null 2>&1 &
 		echo "SSH started"

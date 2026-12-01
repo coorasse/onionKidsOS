@@ -230,8 +230,6 @@ KidsOS starts and looks like this:
 arcade_coins_per_day=10
 # Systems whose games use coins, by folder tag.
 arcade_systems=ARCADE,CPS1,CPS2,CPS3,NEOGEO,FBN,FBNEO,MAME
-# SSH into the console over Wi-Fi (root, no password, like Onion). 0 turns it off.
-ssh=1
 ```
 
 `arcade_coins_per_day=0` turns coins off: no counter, SELECT always works. The second line is the list of
@@ -245,10 +243,9 @@ change brightness, theme music, Wi-Fi and so on in *Apps* › *Tweaks*, like on 
 Onion's own menu comes in the KidsOS colours too: the *KidsOS by coorasse* theme is installed with the
 launcher and switched on the first time. Any other theme picked in Onion's *Themes* app stays.
 
-SSH is on whenever Wi-Fi is on, so the card can be reached from a computer with `ssh root@<ip>` (no password,
-as on plain Onion; the IP is shown under *Tweaks* › *Network*). Anyone on your Wi-Fi can do the same, so on a
-network you don't trust set `ssh=0` in `kids/settings.txt`. Switching SSH off in *Tweaks* only lasts until
-the next power on.
+SSH is off, as on plain Onion. To reach the card from a computer, switch it on under *Tweaks* › *Network*,
+then `ssh root@<ip>` (no password; the IP is shown on the same screen). Anyone on your Wi-Fi can do the same
+while it is on.
 
 ## Updating
 
