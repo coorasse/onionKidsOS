@@ -372,7 +372,7 @@ mac_format() {
 mac_eject() { diskutil eject "/dev/$DISK" >/dev/null; }
 
 linux_format() {
-  say "     Linux needs administrator rights to format the card."
+  say "     Linux needs administrator rights to format the card." >&2
   for mounted in $(lsblk -nro MOUNTPOINT "$DISK"); do sudo umount "$mounted"; done
   printf 'label: dos\ntype=c\n' | sudo sfdisk -q "$DISK"
   sleep 2

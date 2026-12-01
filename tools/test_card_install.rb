@@ -82,9 +82,11 @@ def install(args)
   cmd = ["docker", "exec", "-i", $container, "script", "-qec", "sh /work/install.sh #{args}", "/dev/null"]
   Open3.popen2e(*cmd) do |stdin, out, wait|
     type = ->(*answers) { stdin.write(answers.map { |a| "#{a}\n" }.join); stdin.flush }
+    # answers typed before `script` has its terminal ready are thrown away
+    sleep 2
     yield type
     output = Timeout.timeout(600) { out.read }.force_encoding("UTF-8").scrub
-    [output.lines.map { |l| l.split("\r").last }.join, wait.value.success?]
+    [output.gsub("\r\n", "\n").lines.map { |l| l.split("\r").last }.join, wait.value.success?]
   end
 rescue Timeout::Error
   abort "install.sh did not finish within 10 minutes"
