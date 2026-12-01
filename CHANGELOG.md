@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-01
+
+### Changed
+
+- SSH is no longer switched on by KidsOS. It is off as on plain Onion and can be switched on under *Tweaks* ›
+  *Network*. A card updated from an earlier release gets SSH switched off again. The `ssh` line in
+  `kids/settings.txt` is not read any more.
+
 ## [0.3.0] - 2026-12-01
 
 ### Added
@@ -84,7 +92,8 @@ launcher inside `onion.pak`.
 - Trimmed Onion packages for a faster first boot; Game Boy, Game Boy Color, GBA, NES, SNES, DS and Neo Geo
   preinstalled.
 
-[Unreleased]: https://github.com/coorasse/onionKidsOS/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/coorasse/onionKidsOS/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/coorasse/onionKidsOS/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/coorasse/onionKidsOS/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/coorasse/onionKidsOS/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/coorasse/onionKidsOS/compare/v0.1.1...v0.1.2
